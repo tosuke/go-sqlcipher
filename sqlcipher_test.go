@@ -45,7 +45,13 @@ func copyFixture(t *testing.T, dir, name string) string {
 	if err := os.WriteFile(dst, data, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	return dst
+	// Match the canonical path SQLite passes to the VFS (symlinks on macOS,
+	// short names on Windows).
+	resolved, err := filepath.EvalSymlinks(dst)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return resolved
 }
 
 func fileURI(path string, params map[string]string) string {
